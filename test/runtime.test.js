@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import { promisify } from 'node:util'
+import { pluginTarball } from './harness.mjs'
 
 const exec = promisify(execFile)
 const repository = fileURLToPath(new URL('..', import.meta.url))
@@ -22,7 +23,7 @@ const lines = rows => rows.map(item => JSON.stringify(item)).join('\n') + '\n'
 const turn = name => [event('task_started'), message('user', name + ' user'),
   message('assistant', name + ' assistant'), event('task_complete')]
 
-test('packaged command imports and continues native DSH 0.2.2-rc.1 sessions', { timeout: 110_000 }, async t => {
+test('packaged command imports and continues native DSH sessions', { timeout: 110_000 }, async t => {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-codex-migration-test-')))
   t.after(() => rm(root, { recursive: true, force: true }))
   const cwd = join(root, 'project')
@@ -73,9 +74,10 @@ test('packaged command imports and continues native DSH 0.2.2-rc.1 sessions', { 
     DSH_AGENTS_HOME: join(root, 'agents'), DSH_TELEMETRY_DISABLED: '1',
     MIGRATION_PROBE_INPUT: input, MIGRATION_PROBE_OUTPUT: output }
   delete env.NODE_OPTIONS
-  assert.equal((await exec('dsh', ['--version'], { env })).stdout.trim(), '0.2.2-rc.1')
-  const packed = (await exec('npm', ['pack', '--silent', '--pack-destination', root], { cwd: repository })).stdout.trim()
-  await exec('dsh', ['plugin', '--profile', 'web', 'add', join(root, packed)], { cwd, env, timeout: 20_000 })
+  if (env.DSH_TEST_HOST_VERSION) {
+    assert.equal((await exec('dsh', ['--version'], { env })).stdout.trim(), env.DSH_TEST_HOST_VERSION)
+  }
+  await exec('dsh', ['plugin', '--profile', 'web', 'add', await pluginTarball(root)], { cwd, env, timeout: 20_000 })
   const run = async options => {
     await rm(output, { force: true })
     await writeFile(input, JSON.stringify(options))

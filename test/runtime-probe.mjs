@@ -261,16 +261,28 @@ export function apply(ctx) {
           await resumed.agent.whenIdle()
         }
         if (input.childTask) {
-          await ctx.get('subagents').sendMessage(resumed.agent, input.childTask,
+          const subagents = ctx.get('subagents')
+          await subagents.sendMessage(resumed.agent, input.childTask,
             [{ type: 'text', text: 'continue child fixture' }], { signal: AbortSignal.timeout(10000) })
-          await ctx.get('subagents').waitForChildren(resumed.agent)
+          if (typeof subagents.waitForTreeWork === 'function') {
+            while (await subagents.waitForTreeWork(resumed.agent)) await resumed.agent.whenIdle()
+          } else {
+            await subagents.waitForChildren(resumed.agent)
+          }
         }
         output.requests = requests
         output.turnErrors = resumed.agent.session.snapshotEvents().filter(e => e.type === 'turn/end' && e.data.reason.kind === 'error').map(e => e.data.reason.error)
         await resumed.dispose()
         resumed = undefined
       }
-      if (input.catalogs) output.catalogs = await Promise.all(input.catalogs.map(id => ctx.get('subagents').listChildren(id)))
+      if (input.catalogs) {
+        const subagents = ctx.get('subagents')
+        output.catalogs = await Promise.all(input.catalogs.map(async id => {
+          if (typeof subagents.listChildren === 'function') return subagents.listChildren(id)
+          const descendants = await subagents.listDescendants(id)
+          return descendants.filter(entry => entry.depth === 1 && entry.kind === 'child')
+        }))
+      }
       const controller = ctx.get('sessionController')
       if (input.addresses) output.pages = await Promise.all(input.addresses.map(address => controller.page({ address, maxMessages: 20 }, AbortSignal.timeout(5000))))
       if (input.pageRequests) output.originalPages = await Promise.all(input.pageRequests.map(request => controller.page(request, AbortSignal.timeout(5000))))
