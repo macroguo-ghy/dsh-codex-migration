@@ -7,12 +7,12 @@
 在运行 DSH 的机器上执行以下命令，从 npm 安装到 Web profile：
 
 ```sh
-dsh plugin --profile web add dsh-codex-migration@0.4.1-beta.9
+dsh plugin --profile web add dsh-codex-migration@0.4.1-beta.10
 ```
 
 打开 DSH Web，点击侧边栏的 **Codex 迁移**。首次启动可运行 `dsh web`；如果侧边栏尚未出现入口，到「插件 → 已安装」中启用插件，按宿主提示重新加载或重启。
 
-上面的 npm 版本适用于 DSH `0.2.2-rc.1`。源码中的 `0.4.1-beta.10` 声明支持 `>=0.2.2-rc.1 <0.2.3-0`，可按文末步骤打包安装。插件需要 Node.js 22.15 或更高版本。[npm 包页面](https://www.npmjs.com/package/dsh-codex-migration/v/0.4.1-beta.9)
+此版本支持从 DSH `0.2.2-rc.1` 到 `0.2.2` 正式版，已在 `0.2.2-rc.1` 和 `0.2.2-rc.5` 上验证。插件需要 Node.js 22.15 或更高版本。[npm 包页面](https://www.npmjs.com/package/dsh-codex-migration/v/0.4.1-beta.10)
 
 ## 第一次导入一个对话
 
