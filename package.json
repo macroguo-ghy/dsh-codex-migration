@@ -1,6 +1,6 @@
 {
   "name": "dsh-codex-migration",
-  "version": "0.4.1-beta.10",
+  "version": "0.4.1-beta.11",
   "license": "MIT",
   "description": "Import Codex conversations into DeepSeek Harness",
   "type": "module",
@@ -93,7 +93,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-home-paths": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-home-paths": ">=0.2.2-rc.1 <0.2.3-0",
     "zod": "4.6.6"
   },
   "repository": {
