@@ -1,6 +1,6 @@
 # Repository Guidelines
 
-本插件将本机 Codex 历史导入 DeepSeek Harness（DSH），生成可继续对话的原生会话。开发环境使用 Node.js 22.15+，目标宿主为 DSH 0.2.2-rc.1。
+本插件将本机 Codex 历史导入 DeepSeek Harness（DSH），生成可继续对话的原生会话。开发环境使用 Node.js 22.15+，宿主兼容范围见 `package.json` 的 `engines.dsh`。
 
 ## 项目结构
 
@@ -19,6 +19,8 @@
 | `npm pack` | 重新生成 RPC 和客户端产物，输出可安装的插件包 |
 
 将生成的文件名传给 `dsh plugin --profile web add ./<文件名>.tgz`。首次启动 Web 使用 `dsh web`；本机若由 `dsh-start` 管理，更新插件后使用配套的 `dsh-restart`，再打开「Codex 迁移」验证。
+
+验证多个宿主版本时，用 `PATH` 选择对应的 `dsh`，用 `DSH_TEST_HOST_VERSION` 检查实际版本。设置 `DSH_TEST_PLUGIN_TARBALL` 为安装包的绝对路径，可让各轮集成测试使用同一个包。
 
 ## 迁移与恢复约定
 
